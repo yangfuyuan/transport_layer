@@ -2,7 +2,7 @@
 
 ## 简介
 
-`transport_layer` 是一个通用传输抽象库，提供 **TCP、UDP、Serial** 等多种通信协议接口，支持统一的 **TransportInterface** 抽象层，方便在不同传输方式间切换而无需修改上层逻辑。
+`transport_layer` 是一个通用传输抽象库，基于[ROS2 transport_driver](https://github.com/ros-drivers/transport_drivers)更改，提供 **TCP、UDP、Serial** 等多种通信协议接口，支持统一的 **TransportInterface** 抽象层，方便在不同传输方式间切换而无需修改上层逻辑。
 
 该库适用于 ROS 2 或其他 C++ 项目中，作为通信模块的底层实现。
 
