@@ -1,0 +1,9 @@
+@PACKAGE_INIT@
+
+include("${CMAKE_CURRENT_LIST_DIR}/transport_layerTargets.cmake")
+
+# 导出库列表（使用变量替换）
+set(TRANSPORT_LAYER_LIBRARIES transport_layer::transport_layer)
+
+# 导出头文件路径（使用变量替换）
+set(TRANSPORT_LAYER_INCLUDE_DIRS "@TRANSPORT_LAYER_INCLUDE_DIRS@")

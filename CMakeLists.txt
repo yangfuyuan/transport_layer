@@ -54,6 +54,7 @@ target_link_libraries(demo
   transport_layer
 )
 
+set(TRANSPORT_LAYER_INCLUDE_DIRS "${CMAKE_INSTALL_PREFIX}/include")
 #############
 ## Install ##
 #############
@@ -68,7 +69,7 @@ install(TARGETS transport_layer
     INCLUDES DESTINATION include
 )
 
-install(TARGETS demo RUNTIME DESTINATION bin)
+#install(TARGETS demo RUNTIME DESTINATION bin)
 
 install(EXPORT transport_layerTargets
   FILE transport_layerTargets.cmake
@@ -76,5 +77,17 @@ install(EXPORT transport_layerTargets
   DESTINATION lib/cmake/transport_layer
 )
 
+# 配置 + 安装 config 文件
+include(CMakePackageConfigHelpers)
+configure_package_config_file(
+    "${CMAKE_CURRENT_SOURCE_DIR}/cmake/transport_layerConfig.cmake.in"
+    "${CMAKE_CURRENT_BINARY_DIR}/transport_layerConfig.cmake"
+    INSTALL_DESTINATION lib/cmake/transport_layer
+)
+
+install(FILES
+    "${CMAKE_CURRENT_BINARY_DIR}/transport_layerConfig.cmake"
+    DESTINATION lib/cmake/transport_layer
+)
 install(DIRECTORY cmake
   DESTINATION share/${PROJECT_NAME})
