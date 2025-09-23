@@ -162,15 +162,27 @@ int main(int argc, char** argv) {
 
 - TCP:
   ```cpp
-  TransportFactory::create("tcp", "127.0.0.1", 12345);
+  TransportConfig config;
+  config.type = TransportType::TCP;
+  config.address = "127.0.0.1";
+  config.port = 12345;
+  TransportFactory::create(config);
   ```
 - UDP:
   ```cpp
-  TransportFactory::create("udp", "192.168.1.100", 5005);
+  TransportConfig config;
+  config.type = TransportType::UDP;
+  config.address = "192.168.1.100";
+  config.port = 5005;
+  TransportFactory::create(config);
   ```
 - Serial:
   ```cpp
-  TransportFactory::create("serial", "/dev/ttyUSB0", 115200);
+  TransportConfig config;
+  config.type = TransportType::Serial;
+  config.address = "/dev/ttyUSB0";
+  config.port = 115200;
+  TransportFactory::create(config);
   ```
 
 ---
