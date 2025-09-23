@@ -1,4 +1,4 @@
-cmake_minimum_required(VERSION 3.10)
+cmake_minimum_required(VERSION 3.5)
 project(transport_layer)
 if(NOT CMAKE_CXX_STANDARD)
   set(CMAKE_CXX_STANDARD 14)
@@ -7,7 +7,9 @@ if(CMAKE_COMPILER_IS_GNUCXX OR CMAKE_CXX_COMPILER_ID MATCHES "Clang")
   add_compile_options(-Wall -Wextra -Wpedantic)
 endif()
 list(APPEND CMAKE_MODULE_PATH "${CMAKE_CURRENT_SOURCE_DIR}/cmake")
-
+# set root directory
+set(TRANSPORT_ROOT_DIR ${CMAKE_CURRENT_SOURCE_DIR})
+message(STATUS "TRANSPORT_ROOT_DIR = ${TRANSPORT_ROOT_DIR}")
 find_package(ASIO REQUIRED)
 include(cmake/glog.cmake)
 
@@ -17,10 +19,10 @@ include(cmake/glog.cmake)
 
 include_directories(
   include
+  ${ASIO_INCLUDE_DIRS}
   ${GLOG_INCLUDE_DIRS}
   "${CMAKE_CURRENT_SOURCE_DIR}/include"
 )
-
 file(GLOB TRANSPORT_HEADERS
   "${CMAKE_CURRENT_SOURCE_DIR}/include/transport_layer/*.hpp"
 )

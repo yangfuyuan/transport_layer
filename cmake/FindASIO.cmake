@@ -12,11 +12,17 @@
 # limitations under the License.
 
 set(ASIO_FOUND FALSE)
-
 include(FindPackageHandleStandardArgs)
-
 find_path(ASIO_INCLUDE_DIRS NAMES asio.hpp)
-find_package_handle_standard_args(ASIO DEFAULT_MSG ASIO_INCLUDE_DIRS)
+if(ASIO_INCLUDE_DIRS)
+    message(STATUS "Found system ASIO at: ${ASIO_INCLUDE_DIRS}")
+    find_package_handle_standard_args(ASIO DEFAULT_MSG ASIO_INCLUDE_DIRS)
+else()
+    set(ASIO_INCLUDE_DIRS "${TRANSPORT_ROOT_DIR}/3rd")
+    set(ASIO_FOUND TRUE)
+    message(STATUS "System ASIO not found. Using project bundled ASIO at: ${ASIO_INCLUDE_DIRS}")
+endif()
 mark_as_advanced(ASIO_INCLUDE_DIRS)
 list(APPEND ASIO_DEFINITIONS ASIO_STANDALONE)
 mark_as_advanced(ASIO_DEFINITIONS)
+
