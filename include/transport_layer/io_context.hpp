@@ -17,11 +17,12 @@
 #ifndef IO_CONTEXT__IO_CONTEXT_HPP_
 #define IO_CONTEXT__IO_CONTEXT_HPP_
 
-#include <asio.hpp>
 #include <memory>
+#include <thread>
 #include <utility>
 #include <vector>
 
+#include "asio.hpp"
 namespace transport_layer {
 
 //! A workaround of boost::thread_group

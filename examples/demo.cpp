@@ -19,6 +19,15 @@ int main(int argc, char** argv) {
 
   try {
     transport->open();
+    if (!transport->isOpen()) {
+      LOG(ERROR) << "Failed to connect device [" << config.address << ":"
+                 << config.port << "] "
+                 << "- transport did not open: " << std::strerror(errno);
+      return 0;
+    }
+    LOG(INFO) << "Successfully connected to device [" << config.address << ":"
+              << config.port << "]";
+
   } catch (const std::exception& e) {
     LOG(ERROR) << "Failed to connect device[" << config.address << "]["
                << config.port << "]: " << e.what();

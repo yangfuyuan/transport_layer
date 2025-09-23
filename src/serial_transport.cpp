@@ -53,8 +53,19 @@ SerialTransport::SerialTransport(const TransportConfig& config)
   m_serial_port = std::make_shared<asio::serial_port>(io_ctx_->ios());
 }
 SerialTransport::~SerialTransport() {
-  if (isOpen()) {
-    close();
+  try {
+    if (m_serial_port && m_serial_port->is_open()) {
+      asio::error_code ec;
+      m_serial_port->close(ec);
+      if (ec) {
+        LOG(ERROR) << "[SerialTransport::~SerialTransport] close error: "
+                   << ec.message();
+      }
+    }
+  } catch (const std::exception& e) {
+    LOG(ERROR) << "[SerialTransport::~SerialTransport] exception: " << e.what();
+  } catch (...) {
+    LOG(ERROR) << "[SerialTransport::~SerialTransport] unknown exception";
   }
 }
 
@@ -97,27 +108,67 @@ size_t SerialTransport::available() const {
   return nbytes;
 }
 size_t SerialTransport::send(const std::vector<uint8_t>& buffer) {
-  return m_serial_port->write_some(asio::buffer(buffer.data(), buffer.size()));
+  try {
+    return m_serial_port->write_some(
+        asio::buffer(buffer.data(), buffer.size()));
+  } catch (const std::system_error& e) {
+    LOG(ERROR) << "Serial write error: " << e.what()
+               << " (code=" << e.code().value() << ")";
+  } catch (const std::exception& e) {
+    LOG(ERROR) << "Unexpected exception in send: " << e.what();
+  } catch (...) {
+    LOG(ERROR) << "Unknown exception in send";
+  }
+  return 0;
 }
 size_t SerialTransport::receive(std::vector<uint8_t>& buffer) {
   buffer.resize(m_recv_buffer_size);
-  return m_serial_port->read_some(
-      asio::mutable_buffer(buffer.data(), buffer.size()));
+  try {
+    return m_serial_port->read_some(asio::buffer(buffer.data(), buffer.size()));
+  } catch (const std::system_error& e) {
+    LOG(ERROR) << "Serial read error: " << e.what()
+               << " (code=" << e.code().value() << ")";
+  } catch (const std::exception& e) {
+    LOG(ERROR) << "Unexpected exception in receive: " << e.what();
+  } catch (...) {
+    LOG(ERROR) << "Unknown exception in receive";
+  }
+  return 0;
 }
 void SerialTransport::async_send(const std::vector<uint8_t>& buffer) {
-  m_serial_port->async_write_some(
-      asio::buffer(buffer),
-      [this](std::error_code error, size_t bytes_transferred) {
-        async_send_handler(error, bytes_transferred);
-      });
+  try {
+    m_serial_port->async_write_some(
+        asio::buffer(buffer),
+        [this](std::error_code error, size_t bytes_transferred) {
+          try {
+            async_send_handler(error, bytes_transferred);
+          } catch (const std::exception& e) {
+            LOG(ERROR) << "Exception in async_send_handler: " << e.what();
+          } catch (...) {
+            LOG(ERROR) << "Unknown exception in async_send_handler";
+          }
+        });
+  } catch (const std::exception& e) {
+    LOG(ERROR) << "Exception when starting async_send: " << e.what();
+  }
 }
 void SerialTransport::async_receive(Functor func) {
   m_func = std::move(func);
-  m_serial_port->async_read_some(
-      asio::buffer(m_recv_buffer),
-      [this](std::error_code error, size_t bytes_transferred) {
-        async_receive_handler(error, bytes_transferred);
-      });
+  try {
+    m_serial_port->async_read_some(
+        asio::buffer(m_recv_buffer),
+        [this](std::error_code error, size_t bytes_transferred) {
+          try {
+            async_receive_handler(error, bytes_transferred);
+          } catch (const std::exception& e) {
+            LOG(ERROR) << "Exception in async_receive_handler: " << e.what();
+          } catch (...) {
+            LOG(ERROR) << "Unknown exception in async_receive_handler";
+          }
+        });
+  } catch (const std::exception& e) {
+    LOG(ERROR) << "Exception when starting async_receive: " << e.what();
+  }
 }
 
 bool SerialTransport::send_break() {
@@ -149,11 +200,22 @@ void SerialTransport::async_receive_handler(const asio::error_code& error,
   }
   if (bytes_transferred > 0 && m_func) {
     m_func(m_recv_buffer, bytes_transferred);
-    m_serial_port->async_read_some(
-        asio::buffer(m_recv_buffer),
-        [this](std::error_code error, size_t bytes_transferred) {
-          async_receive_handler(error, bytes_transferred);
-        });
+    try {
+      m_serial_port->async_read_some(
+          asio::buffer(m_recv_buffer),
+          [this](std::error_code error, size_t bytes_transferred) {
+            try {
+              async_receive_handler(error, bytes_transferred);
+            } catch (const std::exception& e) {
+              LOG(ERROR) << "Exception in nested async_receive_handler: "
+                         << e.what();
+            } catch (...) {
+              LOG(ERROR) << "Unknown exception in nested async_receive_handler";
+            }
+          });
+    } catch (const std::exception& e) {
+      LOG(ERROR) << "Exception when restarting async_receive: " << e.what();
+    }
   }
 }
 

@@ -96,7 +96,7 @@ class SerialPortConfig {
 class SerialTransport : public TransportInterface {
  public:
   SerialTransport(const TransportConfig& config);
-  ~SerialTransport();
+  virtual ~SerialTransport();
   void open() override;
   void close() override;
   bool isOpen() const override;

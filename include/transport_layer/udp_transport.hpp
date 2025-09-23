@@ -11,7 +11,7 @@ namespace transport_layer {
 class UdpTransport : public TransportInterface {
  public:
   UdpTransport(const TransportConfig& config);
-  ~UdpTransport();
+  virtual ~UdpTransport();
   void open() override;
   void close() override;
   bool isOpen() const override;

@@ -11,7 +11,7 @@ namespace transport_layer {
 class TcpTransport : public TransportInterface {
  public:
   TcpTransport(const TransportConfig& config);
-  ~TcpTransport();
+  virtual ~TcpTransport();
   void open() override;
   void close() override;
   bool isOpen() const override;
